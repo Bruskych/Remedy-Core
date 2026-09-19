@@ -1,0 +1,165 @@
+// ==========================================
+// СБОРКА И ПЛАГИНЫ GRADLE
+// ==========================================
+
+buildscript {
+    repositories {
+        // Репозитории для скачивания плагинов сборки (Sponge/Mixin)
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+        mavenCentral()
+    }
+    dependencies {
+        // Подключение подсистемы Mixin в процесс сборки
+        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
+    }
+}
+
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+}
+
+// Применение плагина Mixin
+apply plugin: 'org.spongepowered.mixin'
+
+// ==========================================
+// МЕТАДАННЫЕ ПРОЕКТА
+// ==========================================
+
+// Данные берутся из файла gradle.properties
+group = mod_group_id
+version = mod_version
+
+base {
+    archivesName = mod_id
+}
+
+// Настройка версии Java (JDK 17 для Minecraft 1.20.1)
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+// ==========================================
+// НАСТРОЙКИ MINECRAFT & FORGE
+// ==========================================
+
+minecraft {
+    // Настройка маппингов (официальные имена методов/полей от Mojang)
+    mappings channel: mapping_channel, version: mapping_version
+
+    // Копирование ресурсов IDE перед запуском игры
+    copyIdeResources = true
+
+    // Загрузка трансформеров доступа
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    // Конфигурации запуска игры из среды разработки
+    runs {
+        // Общие параметры для всех профилей запуска
+        configureEach {
+            workingDirectory project.file('run')
+
+            // Уровень логирования событий реестра и консоли
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        // Запуск клиента Minecraft
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        // Запуск сервера Minecraft
+        server {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
+
+        // Запуск автотестов (GameTest)
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        // Генерация датапаков и ресурсов (Data Generation)
+        data {
+            workingDirectory project.file('run-data')
+            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+        }
+    }
+}
+
+// ==========================================
+// НАСТРОЙКА MIXIN (Внедрение кода)
+// ==========================================
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+
+    config "${mod_id}.mixins.json"
+}
+
+// Подключение сгенерированных ресурсов в основной исходный код
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// ==========================================
+// РЕПОЗИТОРИИ И ЗАВИСИМОСТИ (Библиотеки/Моды)
+// ==========================================
+
+repositories {
+    // Сюда добавляются репозитории сторонних модов (CurseMaven, Modrinth и т.д.)
+}
+
+dependencies {
+    // Основная зависимость — сам Minecraft Forge
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // Процессор аннотаций для компиляции Mixin
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+// ==========================================
+// ТАСКИ И ОБРАБОТКА РЕСУРСОВ
+// ==========================================
+
+// Подстановка переменных из gradle.properties в файлы mods.toml и pack.mcmeta
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [minecraft_version   : minecraft_version, minecraft_version_range: minecraft_version_range,
+                             forge_version       : forge_version, forge_version_range: forge_version_range,
+                             loader_version_range: loader_version_range,
+                             mod_id              : mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+                             mod_authors         : mod_authors, mod_description: mod_description,]
+
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+// Упаковка метаданных в манифест готового JAR-файла
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes(["Specification-Title"     : mod_id,
+                    "Specification-Vendor"    : mod_authors,
+                    "Specification-Version"   : "1",
+                    "Implementation-Title"    : project.name,
+                    "Implementation-Version"  : project.jar.archiveVersion,
+                    "Implementation-Vendor"   : mod_authors,
+                    "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")])
+    }
+
+    // Автоматическая обфускация (reobf) после сборки jar
+    finalizedBy 'reobfJar'
+}
+
+// Принудительное использование кодировки UTF-8 при компиляции Java
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
