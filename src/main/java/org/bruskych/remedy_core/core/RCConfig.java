@@ -1,0 +1,55 @@
+package org.bruskych.remedy_core.core;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
+import org.apache.commons.lang3.tuple.Pair;
+
+public class RCConfig {
+
+    // Общие настройки мода (сервер + клиент)
+    public static class Common {
+
+        public final BooleanValue enableDebugLogging;
+        public Common(ForgeConfigSpec.Builder builder) {
+            builder.push("general");
+
+            enableDebugLogging = builder
+                    .comment("Enable Remedy Core debug message output to the console log.")
+                    .define("enableDebugLogging", false);
+
+            builder.pop();
+        }
+    }
+
+    // Клиентские настройки (интерфейс, визуал)
+    public static class Client {
+
+        public final BooleanValue enableGuiAnimations;
+        public Client(ForgeConfigSpec.Builder builder) {
+            builder.push("gui");
+
+            enableGuiAnimations = builder
+                    .comment("Enable smooth animations for custom Remedy Core interfaces")
+                    .define("enableGuiAnimations", true);
+
+            builder.pop();
+        }
+    }
+
+    // Спецификации и экземпляры конфигураций
+    public static final ForgeConfigSpec COMMON_SPEC;
+    public static final Common COMMON;
+
+    public static final ForgeConfigSpec CLIENT_SPEC;
+    public static final Client CLIENT;
+
+    static {
+        Pair<Common, ForgeConfigSpec> commonSpecPair = new ForgeConfigSpec.Builder().configure(Common::new);
+        COMMON_SPEC = commonSpecPair.getRight();
+        COMMON = commonSpecPair.getLeft();
+
+        Pair<Client, ForgeConfigSpec> clientSpecPair = new ForgeConfigSpec.Builder().configure(Client::new);
+        CLIENT_SPEC = clientSpecPair.getRight();
+        CLIENT = clientSpecPair.getLeft();
+    }
+}

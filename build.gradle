@@ -159,6 +159,11 @@ tasks.named('jar', Jar).configure {
     finalizedBy 'reobfJar'
 }
 
+// Отключаем маппинг в SRG для локального JAR библиотеки
+reobf {
+    jar { enabled = false }
+}
+
 // Принудительное использование кодировки UTF-8 при компиляции Java
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
