@@ -3,46 +3,63 @@ package org.bruskych.remedy_core.client.gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
+/**
+ * Отрисовывает масштабируемый элемент интерфейса (окно или панель) по технологии 9-Slice.
+ * Метод делит картинку на 9 частей и рисует их по отдельности:
+ * - 4 угла остаются фиксированного размера и не искажаются при изменении масштаба.
+ * - 4 стороны (края) растягиваются только в одном направлении (по горизонтали или вертикали).
+ * - Центр растягивается во все стороны, заполняя оставшееся пространство.
+ */
 public class GuiRenderHelper {
 
     /**
-     * Отрисовывает масштабируемый элемент интерфейса (окно, кнопку или панель) по технологии Nine-Patch (Nine-Slice).
-     * Метод разрезает исходную текстуру на 9 сегментов (4 неискажаемых угла, 4 растягиваемых края и центральную часть),
-     * что позволяет динамически изменять ширину и высоту элемента без визуальной деформации его границ.
+     * Отрисовывает масштабируемый элемент интерфейса по технологии Nine-Slice (Nine-Patch).
+     *
+     * @param graphics       Контекст рендеринга Minecraft
+     * @param texture        Путь к PNG файлу текстуры
+     * @param x              X координата верхнего левого угла на экране
+     * @param y              Y координата верхнего левого угла на экране
+     * @param width          Итоговая ширина всей панели
+     * @param height         Итоговая высота всей панели
+     * @param u              Начальный X (U) на самой текстуре PNG
+     * @param v              Начальный Y (V) на самой текстуре PNG
+     * @param cornerLength   Размер неизменяемого угла (в пикселях)
+     * @param centerLength   Размер центральной части на PNG до растяжения
      */
     public static void renderNineSlice(
-            GuiGraphics graphics,     // Контекст рендеринга Minecraft
-            ResourceLocation texture, // Путь к PNG файлу текстуры
-            int x,                    // X координата верхнего левого угла на экране
-            int y,                    // Y координата верхнего левого угла на экране
-            int width,                // Итоговая ширина всей панели
-            int height,               // Итоговая высота всей панели
-            int u,                    // Начальный X (U) на самой текстуре PNG
-            int v,                    // Начальный Y (V) на самой текстуре PNG
-            int cornerLength,         // Размер нерастягиваемого угла (в пикселях)
-            int centerLength          // Размер центральной части на PNG до растяжения
+            GuiGraphics graphics,
+            ResourceLocation texture,
+            int x,
+            int y,
+            int width,
+            int height,
+            int u,
+            int v,
+            int cornerLength,
+            int centerLength
     ) {
-        int cor = cornerLength;
-        int cen = centerLength;
-        int corcen = cor + cen;
+        // Сумма размера угла и центральной части на текстуре (используется для перехода к правому/нижнему краю текстуры)
+        int cornerAndCenter = cornerLength + centerLength;
 
+        // Ширина и высота внутренней растягиваемой зоны (общая ширина/высота минус два угла)
         int innerWidth = width - cornerLength * 2;
         int innerHeight = height - cornerLength * 2;
 
-        int coriw = cor + innerWidth;
-        int corih = cor + innerHeight;
+        // Абсолютная позиция правого/нижнего края экрана до начала правого/нижнего угла
+        int cornerPlusInnerWidth = cornerLength + innerWidth;
+        int cornerPlusInnerHeight = cornerLength + innerHeight;
 
         // Top-Left: Левый верхний угол (фиксированный размер, не деформируется)
         graphics.blit(
                 texture,
                 x,
                 y,
-                cor,
-                cor,
+                cornerLength,
+                cornerLength,
                 u,
                 v,
-                cor,
-                cor,
+                cornerLength,
+                cornerLength,
                 256,
                 256
         );
@@ -50,14 +67,14 @@ public class GuiRenderHelper {
         // Top: Верхняя граница (масштабируется по ширине панели)
         graphics.blit(
                 texture,
-                x + cor,
+                x + cornerLength,
                 y,
                 innerWidth,
-                cor,
-                u + cor,
+                cornerLength,
+                u + cornerLength,
                 v,
-                cen,
-                cor,
+                centerLength,
+                cornerLength,
                 256,
                 256
         );
@@ -65,14 +82,14 @@ public class GuiRenderHelper {
         // Top-Right: Правый верхний угол (фиксированный размер, не деформируется)
         graphics.blit(
                 texture,
-                x + coriw,
+                x + cornerPlusInnerWidth,
                 y,
-                cor,
-                cor,
-                u + corcen,
+                cornerLength,
+                cornerLength,
+                u + cornerAndCenter,
                 v,
-                cor,
-                cor,
+                cornerLength,
+                cornerLength,
                 256,
                 256
         );
@@ -81,13 +98,13 @@ public class GuiRenderHelper {
         graphics.blit(
                 texture,
                 x,
-                y + cor,
-                cor,
+                y + cornerLength,
+                cornerLength,
                 innerHeight,
                 u,
-                v + cor,
-                cor,
-                cen,
+                v + cornerLength,
+                cornerLength,
+                centerLength,
                 256,
                 256
         );
@@ -95,14 +112,14 @@ public class GuiRenderHelper {
         // Center: Центральная область (заполняет всё внутреннее пространство панели)
         graphics.blit(
                 texture,
-                x + cor,
-                y + cor,
+                x + cornerLength,
+                y + cornerLength,
                 innerWidth,
                 innerHeight,
-                u + cor,
-                v + cor,
-                cen,
-                cen,
+                u + cornerLength,
+                v + cornerLength,
+                centerLength,
+                centerLength,
                 256,
                 256
         );
@@ -110,14 +127,14 @@ public class GuiRenderHelper {
         // Right: Правая граница (масштабируется по высоте панели)
         graphics.blit(
                 texture,
-                x + coriw,
-                y + cor,
-                cor,
+                x + cornerPlusInnerWidth,
+                y + cornerLength,
+                cornerLength,
                 innerHeight,
-                u + corcen,
-                v + cor,
-                cor,
-                cen,
+                u + cornerAndCenter,
+                v + cornerLength,
+                cornerLength,
+                centerLength,
                 256,
                 256
         );
@@ -126,13 +143,13 @@ public class GuiRenderHelper {
         graphics.blit(
                 texture,
                 x,
-                y + corih,
-                cor,
-                cor,
+                y + cornerPlusInnerHeight,
+                cornerLength,
+                cornerLength,
                 u,
-                v + corcen,
-                cor,
-                cor,
+                v + cornerAndCenter,
+                cornerLength,
+                cornerLength,
                 256,
                 256
         );
@@ -140,14 +157,14 @@ public class GuiRenderHelper {
         // Bottom: Нижняя граница (масштабируется по ширине панели)
         graphics.blit(
                 texture,
-                x + cor,
-                y + corih,
+                x + cornerLength,
+                y + cornerPlusInnerHeight,
                 innerWidth,
-                cor,
-                u + cor,
-                v + corcen,
-                cen,
-                cor,
+                cornerLength,
+                u + cornerLength,
+                v + cornerAndCenter,
+                centerLength,
+                cornerLength,
                 256,
                 256
         );
@@ -155,14 +172,14 @@ public class GuiRenderHelper {
         // Bottom-Right: Правый нижний угол (фиксированный размер, не деформируется)
         graphics.blit(
                 texture,
-                x + coriw,
-                y + corih,
-                cor,
-                cor,
-                u + corcen,
-                v + corcen,
-                cor,
-                cor,
+                x + cornerPlusInnerWidth,
+                y + cornerPlusInnerHeight,
+                cornerLength,
+                cornerLength,
+                u + cornerAndCenter,
+                v + cornerAndCenter,
+                cornerLength,
+                cornerLength,
                 256,
                 256
         );

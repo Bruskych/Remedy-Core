@@ -11,6 +11,9 @@ import org.bruskych.remedy_core.core.RemedyCore;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Клиентский менеджер событий
+ */
 @Mod.EventBusSubscriber(modid = RemedyCore.MOD_ID, value = Dist.CLIENT)
 public class RCClientEvents {
 
