@@ -4,27 +4,26 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Отрисовывает масштабируемый элемент интерфейса (окно или панель) по технологии 9-Slice.
- * Метод делит картинку на 9 частей и рисует их по отдельности:
- * - 4 угла остаются фиксированного размера и не искажаются при изменении масштаба.
- * - 4 стороны (края) растягиваются только в одном направлении (по горизонтали или вертикали).
- * - Центр растягивается во все стороны, заполняя оставшееся пространство.
+ * Renders a scalable GUI element (window or panel) using Nine-Slice (Nine-Patch) technology.
+ * Splits the texture into 9 parts and renders them individually:
+ * - 4 corners remain fixed in size and do not distort when scaled.
+ * - 4 edges stretch in only one direction (horizontally or vertically).
+ * - The center stretches in all directions, filling the remaining space.
  */
 public class GuiRenderHelper {
-
     /**
-     * Отрисовывает масштабируемый элемент интерфейса по технологии Nine-Slice (Nine-Patch).
+     * Renders a scalable GUI element using Nine-Slice (Nine-Patch) technology.
      *
-     * @param graphics       Контекст рендеринга Minecraft
-     * @param texture        Путь к PNG файлу текстуры
-     * @param x              X координата верхнего левого угла на экране
-     * @param y              Y координата верхнего левого угла на экране
-     * @param width          Итоговая ширина всей панели
-     * @param height         Итоговая высота всей панели
-     * @param u              Начальный X (U) на самой текстуре PNG
-     * @param v              Начальный Y (V) на самой текстуре PNG
-     * @param cornerLength   Размер неизменяемого угла (в пикселях)
-     * @param centerLength   Размер центральной части на PNG до растяжения
+     * @param graphics       Minecraft rendering context
+     * @param texture        Path to the PNG texture file
+     * @param x              X coordinate of the top-left corner on the screen
+     * @param y              Y coordinate of the top-left corner on the screen
+     * @param width          Total width of the entire panel
+     * @param height         Total height of the entire panel
+     * @param u              Starting X (U) on the PNG texture itself
+     * @param v              Starting Y (V) on the PNG texture itself
+     * @param cornerLength   Size of the unscalable corner (in pixels)
+     * @param centerLength   Size of the central section on the PNG before stretching
      */
     public static void renderNineSlice(
             GuiGraphics graphics,
@@ -38,18 +37,18 @@ public class GuiRenderHelper {
             int cornerLength,
             int centerLength
     ) {
-        // Сумма размера угла и центральной части на текстуре (используется для перехода к правому/нижнему краю текстуры)
+        // Sum of corner and center size on the texture (used to shift to the right/bottom edge)
         int cornerAndCenter = cornerLength + centerLength;
 
-        // Ширина и высота внутренней растягиваемой зоны (общая ширина/высота минус два угла)
+        // Width and height of the inner stretchable zone (total width/height minus two corners)
         int innerWidth = width - cornerLength * 2;
         int innerHeight = height - cornerLength * 2;
 
-        // Абсолютная позиция правого/нижнего края экрана до начала правого/нижнего угла
+        // Absolute screen position of the right/bottom edge before the corner starts
         int cornerPlusInnerWidth = cornerLength + innerWidth;
         int cornerPlusInnerHeight = cornerLength + innerHeight;
 
-        // Top-Left: Левый верхний угол (фиксированный размер, не деформируется)
+        // Top-Left corner (fixed size, non-deformable)
         graphics.blit(
                 texture,
                 x,
@@ -64,7 +63,7 @@ public class GuiRenderHelper {
                 256
         );
 
-        // Top: Верхняя граница (масштабируется по ширине панели)
+        // Top edge (scales along the panel width)
         graphics.blit(
                 texture,
                 x + cornerLength,
@@ -79,7 +78,7 @@ public class GuiRenderHelper {
                 256
         );
 
-        // Top-Right: Правый верхний угол (фиксированный размер, не деформируется)
+        // Top-Right corner (fixed size, non-deformable)
         graphics.blit(
                 texture,
                 x + cornerPlusInnerWidth,
@@ -94,7 +93,7 @@ public class GuiRenderHelper {
                 256
         );
 
-        // Left: Левая граница (масштабируется по высоте панели)
+        // Left edge (scales along the panel height)
         graphics.blit(
                 texture,
                 x,
@@ -109,7 +108,7 @@ public class GuiRenderHelper {
                 256
         );
 
-        // Center: Центральная область (заполняет всё внутреннее пространство панели)
+        // Center area (fills all inner space of the panel)
         graphics.blit(
                 texture,
                 x + cornerLength,
@@ -124,7 +123,7 @@ public class GuiRenderHelper {
                 256
         );
 
-        // Right: Правая граница (масштабируется по высоте панели)
+        // Right edge (scales along the panel height)
         graphics.blit(
                 texture,
                 x + cornerPlusInnerWidth,
@@ -139,7 +138,7 @@ public class GuiRenderHelper {
                 256
         );
 
-        // Bottom-Left: Левый нижний угол (фиксированный размер, не деформируется)
+        // Bottom-Left corner (fixed size, non-deformable)
         graphics.blit(
                 texture,
                 x,
@@ -154,7 +153,7 @@ public class GuiRenderHelper {
                 256
         );
 
-        // Bottom: Нижняя граница (масштабируется по ширине панели)
+        // Bottom edge (scales along the panel width)
         graphics.blit(
                 texture,
                 x + cornerLength,
@@ -169,7 +168,7 @@ public class GuiRenderHelper {
                 256
         );
 
-        // Bottom-Right: Правый нижний угол (фиксированный размер, не деформируется)
+        // Bottom-Right corner (fixed size, non-deformable)
         graphics.blit(
                 texture,
                 x + cornerPlusInnerWidth,

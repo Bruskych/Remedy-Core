@@ -10,8 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Контейнерный элемент интерфейса (панель) с поддержкой Nine-Patch текстурирования
- * и управлением дочерними виджетами, автоматически привязанными к её позиционированию.
+ * GUI container element (panel) with Nine-Patch texturing support
+ * and child widget management automatically bound to its positioning.
  */
 public class PanelWidget {
 
@@ -21,7 +21,7 @@ public class PanelWidget {
     private final int u, v;
     private final int cornerSize, centerSize;
 
-    // Список всех внутренних компонентов (кнопки, текстовые блоки и т.д.)
+    // List of all internal components (buttons, text blocks, etc.)
     private final List<AbstractWidget> children = new ArrayList<>();
 
     public PanelWidget(ResourceLocation texture, int x, int y, int width, int height, int u, int v, int cornerSize, int centerSize) {
@@ -36,22 +36,22 @@ public class PanelWidget {
         this.centerSize = centerSize;
     }
 
-    // Обновление позиции панели (например, при resize экрана)
+    // Updates the panel position (e.g., during screen resize)
     public void setPosition(int x, int y) {
         int deltaX = x - this.x;
         int deltaY = y - this.y;
         this.x = x;
         this.y = y;
 
-        // Сдвигаем все дочерние элементы вместе с панелью!
+        // Shift all child elements along with the panel
         for (AbstractWidget child : children) {
             child.setX(child.getX() + deltaX);
             child.setY(child.getY() + deltaY);
         }
     }
 
-    // Добавляет кнопку или другой виджет ВНУТРЬ панели по ОТНОСИТЕЛЬНЫМ координатам.
-    // X и Y относительно левого верхнего угла панели
+    // Adds a button or other widget INSIDE the panel using RELATIVE coordinates.
+    // X and Y are relative to the top-left corner of the panel.
     public <T extends AbstractWidget> T addChild(int relX, int relY, T widget) {
         widget.setX(this.x + relX);
         widget.setY(this.y + relY);
@@ -60,9 +60,13 @@ public class PanelWidget {
         return widget;
     }
 
-    // Рендер самой панели и ВСЕХ её детей
+    public void clearChildren() {
+        this.children.clear();
+    }
+
+    // Renders the panel itself and ALL of its children
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // 1. Рисуем задний фон панели
+        // Render the panel background
         GuiRenderHelper.renderNineSlice(
                 graphics,
                 this.texture,
@@ -76,13 +80,13 @@ public class PanelWidget {
                 this.centerSize
         );
 
-        // 2. Рисуем все дочерние элементы (кнопки, тексты), привязанные к этой панели
+        // Render all child elements (buttons, text) attached to this panel
         for (AbstractWidget child : children) {
             child.render(graphics, mouseX, mouseY, partialTick);
         }
     }
 
-    // Передача кликов мыши дочерним элементам панели
+    // Passes mouse clicks to the panel's child elements
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         for (GuiEventListener child : children) {
             if (child.mouseClicked(mouseX, mouseY, button)) {
@@ -92,15 +96,19 @@ public class PanelWidget {
         return false;
     }
 
-    // Геттеры
-    public int getX() {return x;}
+    // Getters
+    public int getX() {
+        return x;
+    }
     public int getY() {
         return y;
     }
     public int getWidth() {
         return width;
     }
-    public int getHeight() {return height;}
+    public int getHeight() {
+        return height;
+    }
     public List<AbstractWidget> getChildren() {
         return children;
     }

@@ -11,13 +11,14 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Обрабатывает клиентские события графического интерфейса.
- * Снимает фокус с кнопок и слайдеров после взаимодействия с ними,
- * чтобы они не оставались визуально выделенными после клика.
+ * Handles client-side GUI events.
+ * Removes focus from buttons and sliders after interaction with them
+ * to prevent them from remaining visually highlighted after a click.
  */
 @Mod.EventBusSubscriber(value = Dist.CLIENT)
 public class RCClientGuiEvents {
 
+    // Handles mouse press events to clear focus from clicked buttons
     @SubscribeEvent
     public static void onMouseClicked(ScreenEvent.MouseButtonPressed.Post event) {
         GuiEventListener focused = getFocusedWidget(event.getScreen());
@@ -27,6 +28,7 @@ public class RCClientGuiEvents {
         }
     }
 
+    // Handles mouse release events to clear focus from sliders after dragging/adjusting
     @SubscribeEvent
     public static void onMouseReleased(ScreenEvent.MouseButtonReleased.Post event) {
         GuiEventListener focused = getFocusedWidget(event.getScreen());
@@ -36,6 +38,7 @@ public class RCClientGuiEvents {
         }
     }
 
+    // Retrieves the currently focused widget from the screen component path
     private static GuiEventListener getFocusedWidget(Screen screen) {
         ComponentPath path = screen.getCurrentFocusPath();
         if (path == null) {

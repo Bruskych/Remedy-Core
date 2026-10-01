@@ -6,7 +6,7 @@ import org.apache.commons.lang3.tuple.Pair;
 
 public class RCConfig {
 
-    // Общие настройки мода (сервер + клиент)
+    // Common mod settings (server + client)
     public static class Common {
 
         public final BooleanValue enableDebugLogging;
@@ -21,7 +21,7 @@ public class RCConfig {
         }
     }
 
-    // Клиентские настройки (интерфейс, визуал)
+    // Client-side settings (interfaces, visuals)
     public static class Client {
 
         public final BooleanValue enableGuiAnimations;
@@ -36,7 +36,7 @@ public class RCConfig {
         }
     }
 
-    // Спецификации и экземпляры конфигураций
+    // Configuration specifications and instances
     public static final ForgeConfigSpec COMMON_SPEC;
     public static final Common COMMON;
 

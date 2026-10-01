@@ -17,19 +17,19 @@ import org.slf4j.Logger;
 @Mod(RemedyCore.MOD_ID)
 public class RemedyCore {
 
-    // Идентификатор мода-библиотеки
+    // Library mod identifier
     public static final String MOD_ID = "remedy_core";
 
-    // Логгер для вывода информации в консоль
+    // Logger for console output
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public RemedyCore() {
 
-        // Это слушатель событий этого мода
+        // Mod event bus instance
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ModLoadingContext context = ModLoadingContext.get();
 
-        // Этот объект - слушатель обычных событий
+        // Register this class to the main game event bus for general events
         MinecraftForge.EVENT_BUS.register(this);
 
         bus.addListener(this::commonSetup);
@@ -38,18 +38,18 @@ public class RemedyCore {
         context.registerConfig(ModConfig.Type.CLIENT, RCConfig.CLIENT_SPEC);
     }
 
-    // Общая инициализация мода (клиент и сервер)
+    // Common mod initialization (client and server)
     private void commonSetup(final FMLCommonSetupEvent event) {
         LOGGER.info("Remedy Core initialization complete.");
     }
 
-    // Событие запуска сервера
+    // Server starting event
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         LOGGER.info("The server starts up along with Remedy Core.");
     }
 
-    // Клиентские события
+    // Client-side events
     @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientModEvents {
 

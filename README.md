@@ -1,11 +1,11 @@
 <div align="center">
 
-# RU ```Version```
+# SK ```Version```
 
 </div>
 
 ### Remedy Core ⚙️
-Remedy Core — это универсальный мод-библиотека (API) для Minecraft Forge, созданный для упрощения рутинных задач при разработке модов для Minecraft. Core-модуль предоставляет готовые хелперы, обёртки для GUI, утилиты сетевого взаимодействия и системы регистрации, избавляя от написания избыточного шаблонного кода (boilerplate).
+Remedy Core je knižnica určená ako podpora pre mod [Finesse Races](https://github.com/Bruskych/Finesse-Races). Jej hlavným účelom je mierne uľahčiť vývoj tohto modu a pomôcť s prehľadným oddelením zdrojového kódu.
 
 ---
 
@@ -16,4 +16,15 @@ Remedy Core — это универсальный мод-библиотека (A
 </div>
 
 ### Remedy Core ⚙️
-Remedy Core — is a versatile API and library mod for Minecraft Forge, designed to simplify routine tasks in mod development. This core module provides ready-to-use helpers, GUI wrappers, networking utilities, and registration systems, eliminating the need to write redundant boilerplate code.
+Remedy Core is a library mod designed to support [Finesse Races](https://github.com/Bruskych/Finesse-Races). Its main purpose is to slightly streamline the mod development process and help cleanly separate the source code architecture.
+
+---
+
+<div align="center">
+
+# RU ```Version```
+
+</div>
+
+### Remedy Core ⚙️
+Remedy Core — это библиотека, созданная в качестве вспомогательного модуля для мода [Finesse Races](https://github.com/Bruskych/Finesse-Races). Ее главная цель — немного упростить процесс разработки мода и помочь в разделении исходного кода на более чистые компоненты.

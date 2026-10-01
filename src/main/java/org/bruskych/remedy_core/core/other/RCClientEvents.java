@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Клиентский менеджер событий
+ * Client-side event manager.
  */
 @Mod.EventBusSubscriber(modid = RemedyCore.MOD_ID, value = Dist.CLIENT)
 public class RCClientEvents {
@@ -20,28 +20,22 @@ public class RCClientEvents {
     private static final List<Runnable> LOGIN_ACTIONS = new ArrayList<>();
     private static boolean pendingLoginActions = false;
 
-    /*
-    Вход в мир.
-    Устанавливаем флаг, что игрок заходит в мир
-    */
+    // Player logging in.
+    // Sets the flag indicating the player is entering the world.
     @SubscribeEvent
     public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
         pendingLoginActions = true;
     }
 
-    /*
-    Выход из мира.
-    Сбрасываем флаг при выходе из мира
-    */
+    // Player logging out.
+    // Resets the flag upon leaving the world.
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         pendingLoginActions = false;
     }
 
-    /*
-    Открыть экран расы.
-    Отслеживает момент готовности и выполняет действия
-    */
+    // Client tick handler.
+    // Monitors readiness and executes queued login actions.
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (pendingLoginActions && event.phase == TickEvent.Phase.END) {
@@ -59,9 +53,7 @@ public class RCClientEvents {
         }
     }
 
-    /*
-    Регистрирует действие
-    */
+    // Registers a deferred action to run on player login.
     public static void addLoginAction(Runnable action) {
         LOGIN_ACTIONS.add(action);
     }
