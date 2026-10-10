@@ -191,12 +191,13 @@ public class GuiRenderHelper {
     /**
      * A standard scrolling text display made publicly available for screens.
      */
-    public static void renderScrollingString(GuiGraphics graphics, Font font, Component text, int minX, int minY, int maxX, int maxY, int color) {
+    public static void renderScrollingString(GuiGraphics graphics, Font font, Component text, int minX, int minY, int maxX, int maxY, int color, boolean dropShadow) {
         int textWidth = font.width(text);
         int yCenter = (minY + maxY - 9) / 2 + 1;
         int boxWidth = maxX - minX;
 
         if (textWidth > boxWidth) {
+            // Text doesn't fit ...
             int overflow = textWidth - boxWidth;
             double time = (double) Util.getMillis() / 1000.0D;
             double scrollSpeed = Math.max((double) overflow * 0.5D, 3.0D);
@@ -204,10 +205,12 @@ public class GuiRenderHelper {
             double offset = Mth.lerp(sine, 0.0D, (double) overflow);
 
             graphics.enableScissor(minX, minY, maxX, maxY);
-            graphics.drawString(font, text, minX - (int) offset, yCenter, color);
+            graphics.drawString(font, text, minX - (int) offset, yCenter, color, dropShadow);
             graphics.disableScissor();
         } else {
-            graphics.drawCenteredString(font, text, (minX + maxX) / 2, yCenter, color);
+            // Text fit
+            int centeredX = (minX + maxX) / 2 - textWidth / 2;
+            graphics.drawString(font, text, centeredX, yCenter, color, dropShadow);
         }
     }
 }
