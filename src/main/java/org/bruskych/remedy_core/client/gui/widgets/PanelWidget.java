@@ -4,6 +4,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
 import org.bruskych.remedy_core.client.gui.GuiRenderHelper;
 
 import java.util.ArrayList;
@@ -13,6 +16,7 @@ import java.util.List;
  * GUI container element (panel) with Nine-Patch texturing support
  * and child widget management automatically bound to its positioning.
  */
+@OnlyIn(Dist.CLIENT)
 public class PanelWidget {
 
     private int x, y;

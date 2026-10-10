@@ -6,6 +6,8 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -17,6 +19,7 @@ import java.util.function.Consumer;
  * Automatically wraps dots to a new line when `maxWidth` is exceeded,
  * centers them horizontally within each line, and handles click and hover events.
  */
+@OnlyIn(Dist.CLIENT)
 public class DotPaginationWidget extends AbstractWidget {
 
     // Texture and Element Size Settings
