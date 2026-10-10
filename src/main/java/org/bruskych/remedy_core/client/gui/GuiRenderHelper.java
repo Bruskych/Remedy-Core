@@ -1,5 +1,9 @@
 package org.bruskych.remedy_core.client.gui;
 
+import net.minecraft.Util;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
@@ -182,5 +186,28 @@ public class GuiRenderHelper {
                 256,
                 256
         );
+    }
+
+    /**
+     * A standard scrolling text display made publicly available for screens.
+     */
+    public static void renderScrollingString(GuiGraphics graphics, Font font, Component text, int minX, int minY, int maxX, int maxY, int color) {
+        int textWidth = font.width(text);
+        int yCenter = (minY + maxY - 9) / 2 + 1;
+        int boxWidth = maxX - minX;
+
+        if (textWidth > boxWidth) {
+            int overflow = textWidth - boxWidth;
+            double time = (double) Util.getMillis() / 1000.0D;
+            double scrollSpeed = Math.max((double) overflow * 0.5D, 3.0D);
+            double sine = Math.sin((Math.PI / 2D) * Math.cos((Math.PI * 2D) * time / scrollSpeed)) / 2.0D + 0.5D;
+            double offset = Mth.lerp(sine, 0.0D, (double) overflow);
+
+            graphics.enableScissor(minX, minY, maxX, maxY);
+            graphics.drawString(font, text, minX - (int) offset, yCenter, color);
+            graphics.disableScissor();
+        } else {
+            graphics.drawCenteredString(font, text, (minX + maxX) / 2, yCenter, color);
+        }
     }
 }
