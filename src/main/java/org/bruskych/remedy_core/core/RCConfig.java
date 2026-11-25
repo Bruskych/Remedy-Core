@@ -7,6 +7,7 @@ import org.apache.commons.lang3.tuple.Pair;
 public class RCConfig {
 
     // Common mod settings (server + client)
+    // TODO: Автопрыжок + Анимация блоков + DELETE CLIENT CONFIG
     public static class Common {
 
         public final BooleanValue enableDebugLogging;
